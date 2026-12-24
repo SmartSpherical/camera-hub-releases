@@ -100,7 +100,7 @@
   </div>
 
   <h1>Privacy Policy</h1>
-  <p class="updated">Effective December 20, 2026 · applies to Camera Hub for Android, Mac and Windows</p>
+  <p class="updated">Effective December 23, 2026 · applies to Camera Hub for Android, Mac and Windows</p>
 
   <div class="summary">
     <h2>The short version</h2>
@@ -109,12 +109,13 @@
       <li>Your camera logins stay on your device, encrypted.</li>
       <li>Video goes from your cameras, or their maker's cloud, straight to your device. It never passes through us.</li>
       <li>The microphone is used only while you talk through a camera.</li>
+      <li>Your device's own camera is used only to scan a V720 share code. The pictures are never saved or sent.</li>
     </ul>
   </div>
 
   <section>
     <h2>What Camera Hub is</h2>
-    <p>Camera Hub is a viewer for security cameras you already own: Lorex recorders, Eufy, Arenti, YCC365 Plus and Cam720 cameras, and any camera with an RTSP address. It is an independent app and is not affiliated with any camera maker.</p>
+    <p>Camera Hub is a viewer for security cameras you already own: Lorex recorders, Eufy, Arenti, YCC365 Plus, Cam720, V720 and D-Link (mydlink) cameras, and any camera with an RTSP address. It is an independent app and is not affiliated with any camera maker.</p>
   </section>
 
   <section>
@@ -129,11 +130,13 @@
     <ul>
       <li>The camera systems you add: their names, network addresses, Lorex Device IDs and camera names.</li>
       <li>The e-mail addresses and passwords you use with each camera brand. On Android, passwords are encrypted with a key held in the Android Keystore. On Mac and Windows, they are encrypted with the system's secure storage.</li>
+      <li>For D-Link, a sign-in token, so you don't have to enter a new code each time. It is encrypted in the same way.</li>
+      <li>For V720, which has no sign-in of its own, an account that Camera Hub creates with a random number and password. It contains nothing about you, and its password is encrypted in the same way.</li>
       <li>Your settings, such as favorites, camera order, language and layout.</li>
       <li>The last picture seen from a camera, to show in its tile.</li>
       <li>The name of the Wi-Fi network you last used to set up a new camera. The Wi-Fi password isn't saved.</li>
     </ul>
-    <p>Removing a system in the app deletes its information. Uninstalling the Android app deletes all of it. Recordings you chose to save stay until you delete them yourself.</p>
+    <p>Removing a system in the app deletes its information, with one exception: the random V720 account is kept, because cameras you set up with it belong to it and could not be reached without it. Uninstalling the Android app deletes all of it. Recordings you chose to save stay until you delete them yourself.</p>
   </section>
 
   <section>
@@ -143,10 +146,12 @@
       <thead><tr><th>Service</th><th>What is sent, and why</th></tr></thead>
       <tbody>
         <tr><td>Your cameras and recorders, on your home network</td><td>Your camera login, to show live video and recordings.</td></tr>
-        <tr><td>A new camera you set up</td><td>Your Wi-Fi name and password, so it can join your network. They go to the camera in a QR code it reads from your screen, or over the camera's own Wi-Fi. For Lorex, also the admin password you choose. YCC365 Plus codes also carry your account e-mail and a sign-in code.</td></tr>
+        <tr><td>A new camera you set up</td><td>Your Wi-Fi name and password, so it can join your network. They go to the camera in a QR code it reads from your screen, over Bluetooth, or over the camera's own Wi-Fi. For Lorex, also the admin password you choose. YCC365 Plus codes also carry your account e-mail and a sign-in code.</td></tr>
         <tr><td>Lorex cloud</td><td>Your recorder's Device ID and login, to reach it when you're away from home. If you sign in, also your Lorex e-mail and password, to find your recorders and their events. When you set up a new camera, its Device ID and admin password, to add it to your account.</td></tr>
         <tr><td>Eufy, Arenti, YCC365 Plus and Cam720 clouds</td><td>The e-mail and password for that account, to sign in, list your cameras and receive their video, sound and recordings. When you set up a new camera, its details, to add it to your account.</td></tr>
-        <tr><td>Google Play services (Android, only if you turn on camera alerts)</td><td>Google gives the app a notification token, which the app sends to your camera makers so they can notify this phone. Alerts then travel through Google.</td></tr>
+        <tr><td>D-Link cloud (mydlink)</td><td>Your mydlink e-mail and password, and the two-step code if your account uses one, to sign in, list your cameras and receive their video, sound, events and recordings. When you set up a new camera, its details, to add it to your account.</td></tr>
+        <tr><td>V720 cloud</td><td>The random account number and password Camera Hub created, to sign in, list your cameras and receive their video, sound, events and recordings. Also the share code of a camera you add, and a camera's name if you change it. Your e-mail is never sent.</td></tr>
+        <tr><td>Google's notification service (only if you turn on camera alerts)</td><td>Google gives the app a notification token, which the app sends to the camera makers that support it, so they can notify this device. Those alerts then travel through Google. For other brands, such as V720 and D-Link, the app checks for new events itself.</td></tr>
         <tr><td>GitHub (Mac and Windows)</td><td>A check for new versions of the app. Nothing about you or your cameras is sent.</td></tr>
       </tbody>
     </table>
@@ -161,7 +166,7 @@
   <section>
     <h2>Video and sound</h2>
     <p>Video and sound stream from your cameras to your device and are shown on screen. Camera Hub doesn't upload or share them, and saves a recording only when you choose to download it. Sound stays off until you turn it on.</p>
-    <p>When you talk through a Eufy, Arenti, YCC365 Plus or Cam720 camera, your voice goes from your microphone to that camera, directly or through its maker's cloud. Camera Hub doesn't record it, and stops listening when you stop talking.</p>
+    <p>When you talk through a Eufy, Arenti, YCC365 Plus, Cam720, V720 or D-Link camera, your voice goes from your microphone to that camera, directly or through its maker's cloud. Camera Hub doesn't record it, and stops listening when you stop talking.</p>
   </section>
 
   <section>
@@ -170,14 +175,16 @@
     <ul>
       <li><strong>Network access</strong>, to reach your cameras.</li>
       <li><strong>Microphone</strong>, only while you talk through a camera. Android asks you the first time.</li>
+      <li><strong>Camera</strong>, only while you scan a V720 share code. Android asks you the first time. The code is read on your phone, and the pictures are never saved or sent. You can paste the code or choose a picture of it instead.</li>
+      <li><strong>Bluetooth</strong> (called Nearby devices on Android 12 and later), only to set up a new camera that uses it. Android 11 and earlier ask for location instead, because they require it for finding Bluetooth devices. Camera Hub doesn't read or store your location.</li>
       <li><strong>Notifications</strong>, only if you turn on camera alerts.</li>
     </ul>
-    <p>It doesn't access your phone's own camera, location or contacts, or look through your photos and files. Mac and Windows may also ask before Camera Hub can use the microphone.</p>
+    <p>It doesn't read your location or contacts, or look through your photos and files. It opens only a picture or sound file you choose yourself. Mac and Windows may also ask before Camera Hub can use the microphone, Bluetooth, or the computer's camera, which are used for the same purposes.</p>
   </section>
 
   <section>
     <h2>Security</h2>
-    <p>Sign-ins to camera makers' cloud services use encrypted connections. Video streams, and connections to recorders and cameras on your own home network or on a new camera's own Wi-Fi, use whatever each camera maker and device supports, which isn't always encrypted. Keep your home network secured.</p>
+    <p>Sign-ins to camera makers' cloud services use encrypted connections. Video streams, and connections to recorders and cameras on your own home network or on a new camera's own Wi-Fi, use whatever each camera maker and device supports, which isn't always encrypted. Some older D-Link cameras are reached directly over the internet when you're away from home, and can only receive some commands, such as pan and tilt, with the camera's password over an unencrypted connection. Keep your home network secured.</p>
   </section>
 
   <section>
@@ -192,8 +199,8 @@
       <li><strong>One camera system:</strong> in the app, tap ⋯ next to the system's name and choose <em>Remove</em>. Its login, addresses and settings are deleted.</li>
       <li><strong>Everything:</strong> uninstall the app, or go to Android Settings → Apps → Camera Hub → Storage → <em>Clear storage</em>.</li>
     </ul>
-    <p><strong>What is deleted:</strong> the camera systems you added, their addresses and Device IDs, your camera-brand e-mail addresses and passwords, and your settings. <strong>What is kept:</strong> nothing, and there is no retention period: deletion is immediate and complete.</p>
-    <p>The app never sends us your data, so there is nothing for us to export or delete on our side. (Google keeps your purchase record under its own policies.) Accounts you created with a camera maker (Eufy, Arenti, YCC365 Plus, Cam720, Lorex) are deleted through that company's own app or website.</p>
+    <p><strong>What is deleted:</strong> the camera systems you added, their addresses and Device IDs, your camera-brand e-mail addresses and passwords, and your settings. <strong>What is kept:</strong> if you remove V720 this way, the random V720 account stays on your device, so your cameras still work if you add V720 again. Uninstalling the app or clearing its storage deletes that too. Nothing else is kept, and deletion is immediate.</p>
+    <p>The app never sends us your data, so there is nothing for us to export or delete on our side. (Google keeps your purchase record under its own policies.) Accounts you created with a camera maker (Eufy, Arenti, YCC365 Plus, Cam720, D-Link, Lorex) are deleted through that company's own app or website. The random V720 account may remain on V720's servers. It doesn't contain your name, e-mail or phone number.</p>
   </section>
 
   <section>
