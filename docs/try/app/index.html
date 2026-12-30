@@ -1,0 +1,1192 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta http-equiv="Content-Security-Policy"
+        content="default-src 'self'; script-src 'self'; style-src 'self'; media-src blob:; img-src 'self' data: https:" />
+  <meta name="color-scheme" content="light dark" />
+  <title>Camera Hub</title>
+  <meta name="viewport" content="width=device-width, initial-scale=1" id="viewport" />
+  <meta name="robots" content="noindex" />
+  <link rel="stylesheet" href="styles.css" />
+  <link rel="stylesheet" href="demo.css" />
+</head>
+<body>
+  <div class="app">
+    
+    <div class="sidebar-column" id="sidebar-column">
+      <aside class="sidebar" id="sidebar" aria-label="Camera systems">
+        <div class="sidebar-top drag">
+          <div class="sidebar-brand">
+            <span class="app-mark" aria-hidden="true"></span>
+            <span>Camera Hub</span>
+          </div>
+          <span class="spacer"></span>
+          <button type="button" class="tb-btn no-drag win-only" id="app-menu" title="Menu" aria-label="App menu" data-icon="ellipsis"></button>
+          <button type="button" class="tb-btn no-drag" id="sidebar-hide" title="Hide sidebar" aria-label="Hide sidebar" data-icon="sidebar"></button>
+        </div>
+
+        <label class="search no-drag" aria-label="Search cameras">
+          <span data-icon="search" class="search-icon"></span>
+          <input id="search" type="search" placeholder="Search" autocomplete="off" spellcheck="false" />
+          <kbd class="search-kbd" id="search-kbd"></kbd>
+        </label>
+
+        <nav class="side-nav" id="side-nav">
+          <div class="side-group">
+            <button type="button" class="side-item" data-filter="all" id="nav-all">
+              <span class="side-plain" data-icon="grid"></span>
+              <span class="side-text"><span class="side-title">All Cameras</span></span>
+              <span class="side-count" id="all-count"></span>
+            </button>
+            <button type="button" class="side-item" data-filter="favorites" id="nav-favorites">
+              <span class="side-plain" data-icon="star"></span>
+              <span class="side-text"><span class="side-title">Favorites</span></span>
+              <span class="side-count" id="fav-count"></span>
+            </button>
+            <button type="button" class="side-item" data-filter="events" id="nav-events">
+              <span class="side-plain" data-icon="clock"></span>
+              <span class="side-text"><span class="side-title">Events</span></span>
+            </button>
+            <button type="button" class="side-item" data-filter="alerts" id="nav-alerts">
+              <span class="side-plain" data-icon="bell"></span>
+              <span class="side-text"><span class="side-title">Alerts</span></span>
+            </button>
+            <button type="button" class="side-item" data-filter="hidden" id="nav-hidden">
+              <span class="side-plain" data-icon="eye.slash"></span>
+              <span class="side-text"><span class="side-title">Hidden Cameras</span></span>
+              <span class="side-count" id="hidden-count"></span>
+            </button>
+          </div>
+
+          <div class="side-heading">
+            <span>Systems</span>
+            <button type="button" class="side-heading-btn" id="add-device-inline" title="Add Camera (⌘N)" aria-label="Add camera" data-icon="plus"></button>
+          </div>
+          <div id="device-list" class="side-group" role="list"></div>
+        </nav>
+
+        <div class="update-card hidden" id="update-card" role="status">
+          <div class="update-head">
+            <span class="update-icon" data-icon="sparkle"></span>
+            <div class="update-text">
+              <div class="update-title" id="update-title"></div>
+              <div class="update-sub" id="update-sub"></div>
+            </div>
+          </div>
+          <div class="update-bar hidden" id="update-bar"><span id="update-bar-fill"></span></div>
+          <button type="button" class="btn primary small hidden" id="update-install">Restart to Update</button>
+        </div>
+
+        <div class="sidebar-footer">
+          <div class="health" id="health">
+            <span class="health-dot"></span>
+            <span id="health-text">No cameras yet</span>
+          </div>
+          <button type="button" class="side-heading-btn" id="open-settings" title="Settings" aria-label="Settings" data-icon="gear"></button>
+        </div>
+      </aside>
+    </div>
+
+    <main class="content" id="content">
+      <header class="toolbar drag">
+        <button type="button" class="glass-btn no-drag sidebar-show" id="sidebar-show" title="Show sidebar" aria-label="Show sidebar" data-icon="sidebar"></button>
+        <button type="button" class="glass-btn no-drag hidden" id="exit-focus" title="Back to all cameras (Esc)" aria-label="Back to grid" data-icon="chevron.left"></button>
+        <div class="title-block">
+          <h1 class="view-title" id="view-title">All Cameras</h1>
+          <div class="view-sub" id="view-sub"></div>
+          <div class="view-sub" id="events-status" role="status"></div>
+        </div>
+        <span class="spacer"></span>
+
+        <div class="events-bar no-drag" id="events-bar">
+          <div class="glass-group seg" id="events-range" role="group" aria-label="Event time range">
+            <button type="button" class="seg-btn on" data-event-days="1">1 day</button>
+            <button type="button" class="seg-btn" data-event-days="7">7 days</button>
+            <button type="button" class="seg-btn" data-event-days="14">14 days</button>
+            <button type="button" class="seg-btn" data-event-days="28">28 days</button>
+            <button type="button" class="seg-btn" id="events-range-custom" aria-expanded="false" aria-controls="events-custom-range">Custom</button>
+            <span class="seg-thumb" aria-hidden="true"></span>
+          </div>
+          <span class="events-select-wrap">
+            <select id="events-kind" aria-label="Kind of event">
+              <option value="all">All types</option>
+              <option value="person">People</option>
+              <option value="vehicle">Vehicles</option>
+              <option value="motion">Motion</option>
+              <option value="other">Other</option>
+            </select>
+            <span class="events-select-caret" data-icon="chevron.down" aria-hidden="true"></span>
+          </span>
+          <span class="events-select-wrap">
+            <select id="events-camera-type" aria-label="Cameras">
+              <option value="all">All cameras</option>
+            </select>
+            <span class="events-select-caret" data-icon="chevron.down" aria-hidden="true"></span>
+          </span>
+          <button type="button" class="glass-btn" id="events-refresh" title="Refresh events" aria-label="Refresh events" data-icon="retry"></button>
+          <div class="events-custom-range hidden" id="events-custom-range">
+            <label>From<input type="datetime-local" id="events-from" /></label>
+            <label>To<input type="datetime-local" id="events-to" /></label>
+          </div>
+        </div>
+
+        <div class="glass-group no-drag hidden" id="focus-nav" role="group" aria-label="Switch camera">
+          <button type="button" class="seg-btn" id="focus-prev" title="Previous camera (←)" aria-label="Previous camera" data-icon="chevron.left"></button>
+          <span class="focus-pos" id="focus-pos"></span>
+          <button type="button" class="seg-btn" id="focus-next" title="Next camera (→)" aria-label="Next camera" data-icon="chevron.right"></button>
+        </div>
+
+        <div class="glass-group seg no-drag hidden" id="conn-switch" role="radiogroup" aria-label="How this recorder connects" title="How this recorder connects">
+          <button type="button" class="seg-btn labeled" data-mode="auto" data-icon="auto">Auto</button>
+          <button type="button" class="seg-btn labeled" data-mode="local" data-icon="house">Home</button>
+          <button type="button" class="seg-btn labeled" data-mode="remote" data-icon="cloud">Remote</button>
+          <span class="seg-thumb" aria-hidden="true"></span>
+        </div>
+
+        <button type="button" class="glass-btn no-drag hidden" id="new-subgroup" title="New Subgroup" aria-label="New subgroup" data-icon="folder.plus"></button>
+
+        <button type="button" class="glass-btn labeled no-drag hidden" id="play-all" title="Start every camera in this view" data-icon="play">Play All</button>
+
+        <label class="glass-group autoplay-toggle no-drag" title="Start cameras automatically when the app opens or you switch views">
+          <span class="autoplay-label">Autoplay</span>
+          <input type="checkbox" class="switch small" id="autoplay-switch" aria-label="Autoplay cameras" />
+        </label>
+
+        <div class="glass-group seg no-drag" id="layout-seg" role="radiogroup" aria-label="Grid layout">
+          <button type="button" class="seg-btn" data-cols="auto" title="Automatic layout" aria-label="Automatic layout" data-icon="layout.auto"></button>
+          <button type="button" class="seg-btn" data-cols="1" title="One column" aria-label="One column" data-icon="layout.1"></button>
+          <button type="button" class="seg-btn" data-cols="2" title="Two columns" aria-label="Two columns" data-icon="layout.2"></button>
+          <button type="button" class="seg-btn" data-cols="3" title="Three columns" aria-label="Three columns" data-icon="layout.3"></button>
+          <span class="seg-thumb" aria-hidden="true"></span>
+        </div>
+
+        <button type="button" class="glass-btn no-drag focus-only" id="focus-star" data-icon="star"></button>
+        <button type="button" class="glass-btn no-drag focus-only" id="focus-hd" title="Switch between the low-bandwidth and full-quality stream">HD</button>
+        <button type="button" class="glass-btn no-drag focus-only" id="focus-settings" title="Camera settings" aria-label="Camera settings" data-icon="gear"></button>
+        <button type="button" class="glass-btn no-drag" id="fullscreen-btn" title="Full screen" aria-label="Toggle full screen" data-icon="fullscreen"></button>
+        <button type="button" class="glass-btn add-btn no-drag" id="add-device" title="Add Camera (⌘N)" aria-label="Add camera" data-icon="plus"></button>
+      </header>
+
+      <section class="grid" id="grid" aria-label="Cameras"></section>
+      <aside class="camera-side hidden" id="camera-side" aria-label="Camera controls"></aside>
+
+      <section class="placeholder hidden" id="no-results">
+        <span class="placeholder-icon" id="no-results-icon"></span>
+        <h2 id="no-results-title">No results</h2>
+        <p id="no-results-text"></p>
+      </section>
+
+      <section class="browse-view hidden" id="events-view" aria-label="Camera events">
+        <div class="events-column" id="events-column">
+          <div class="events-warning hidden" id="events-warning" role="status"></div>
+          <div class="event-browser-list" id="event-browser-list"></div>
+        </div>
+        <aside class="event-pane" id="event-pane" aria-label="Recording"></aside>
+      </section>
+
+      <section class="browse-view hidden" id="alerts-view" aria-label="Camera alerts">
+        <label class="alerts-master">
+          <span class="row-icon" data-icon="bell"></span>
+          <span class="alerts-master-copy">
+            <span class="alerts-master-title">Allow camera alerts</span>
+            <span class="alerts-master-sub" id="alerts-status" role="status"></span>
+          </span>
+          <input type="checkbox" class="switch large" id="alerts-enabled" />
+        </label>
+        <div class="alert-groups" id="alert-groups"></div>
+      </section>
+
+      <section class="empty hidden" id="empty">
+        <div class="hero">
+          <div class="hero-art" aria-hidden="true">
+            <span class="hero-ring r1"></span>
+            <span class="hero-ring r2"></span>
+            <span class="hero-ring r3"></span>
+            <span class="hero-lens" data-icon="video"></span>
+          </div>
+          <h1>Every camera, one window.</h1>
+          <p>Bring your Lorex recorder, Eufy account and any RTSP camera together — live, side by side, at home or from anywhere.</p>
+          <div class="hero-actions">
+            <button type="button" class="btn primary large" id="empty-add" data-icon="plus">Add Your First Camera</button>
+          </div>
+          <div class="hero-brands">
+            <span data-icon="recorder">Lorex</span>
+            <span data-icon="shield">Eufy</span>
+            <span data-icon="video">RTSP</span>
+          </div>
+        </div>
+      </section>
+    </main>
+
+    <aside class="inspector-column hidden" id="settings-panel" aria-label="Camera settings">
+      <div class="inspector">
+        <div class="settings-header drag">
+          <div class="settings-heading">
+            <div class="settings-title"></div>
+            <div class="settings-sub"></div>
+          </div>
+          <button type="button" class="tb-btn no-drag settings-close" title="Close (Esc)" aria-label="Close settings" data-icon="xmark"></button>
+        </div>
+        <div class="settings-body"></div>
+      </div>
+    </aside>
+  </div>
+
+  <div class="toast-host" id="toasts" aria-live="polite"></div>
+
+  <datalist id="wifi-names"></datalist>
+  <dialog id="add-dialog" aria-labelledby="dialog-title">
+    <form method="dialog" class="dialog-body" id="add-form" novalidate>
+      
+      <div class="step" id="step-brand">
+        <div class="sheet-bar">
+          <div>
+            <h2 id="dialog-title">Add a camera</h2>
+            <p class="muted">Pick the app or recorder your camera uses.</p>
+          </div>
+          <button type="button" class="btn round" data-close>Cancel</button>
+        </div>
+        <section class="add-section">
+          <div class="brand-grid">
+            <button type="button" class="brand-card" data-type="lorex">
+              <span class="brand-icon tint-lorex" data-icon="recorder"></span>
+              <span class="brand-text">
+                <span class="brand-name">Lorex</span>
+                <span class="brand-desc">NVR or DVR recorder</span>
+              </span>
+            </button>
+            <button type="button" class="brand-card" data-type="eufy">
+              <span class="brand-icon tint-eufy" data-icon="shield"></span>
+              <span class="brand-text">
+                <span class="brand-name">Eufy</span>
+                <span class="brand-desc">HomeBase &amp; cameras</span>
+              </span>
+            </button>
+            <button type="button" class="brand-card" data-type="arenticloud">
+              <span class="brand-icon tint-arenti" data-icon="wifi"></span>
+              <span class="brand-text">
+                <span class="brand-name">Arenti</span>
+                <span class="brand-desc">Account or IP address</span>
+              </span>
+            </button>
+            <button type="button" class="brand-card" data-type="ycc365cloud">
+              <span class="brand-icon tint-ycc" data-icon="cloud"></span>
+              <span class="brand-text">
+                <span class="brand-name">YCC365 Plus</span>
+                <span class="brand-desc">Account or IP address</span>
+              </span>
+            </button>
+            <button type="button" class="brand-card" data-type="cam720">
+              <span class="brand-icon tint-cam720" data-icon="video"></span>
+              <span class="brand-text">
+                <span class="brand-name">Cam720</span>
+                <span class="brand-desc">Account or IP address</span>
+              </span>
+            </button>
+            <button type="button" class="brand-card" data-type="v720">
+              <span class="brand-icon tint-v720" data-icon="video"></span>
+              <span class="brand-text">
+                <span class="brand-name">V720</span>
+                <span class="brand-desc">With a share code</span>
+              </span>
+            </button>
+            <button type="button" class="brand-card" data-type="mydlink">
+              <span class="brand-icon tint-dlink" data-icon="cloud"></span>
+              <span class="brand-text">
+                <span class="brand-name">D-Link</span>
+                <span class="brand-desc">mydlink account</span>
+              </span>
+            </button>
+            <button type="button" class="brand-card" data-type="rtsp">
+              <span class="brand-icon tint-rtsp" data-icon="video"></span>
+              <span class="brand-text">
+                <span class="brand-name">Other camera</span>
+                <span class="brand-desc">Any RTSP address</span>
+              </span>
+            </button>
+          </div>
+        </section>
+        <section class="add-section hidden" id="add-existing">
+          <h3 class="add-heading">Set up a new camera on a system you have</h3>
+          <div class="add-list" id="add-existing-list"></div>
+        </section>
+      </div>
+
+      
+      <div class="step hidden" id="step-lorex">
+        <div class="sheet-head">
+          <div class="sheet-icon tint-lorex" data-icon="recorder"></div>
+          <div>
+            <h2 id="lorex-title">Lorex Recorder</h2>
+            <p class="muted">Add the <b>IP address</b> for home viewing, the <b>Device ID</b> for anywhere, or both — Camera Hub picks whichever works and switches on its own. Use the recorder's own login.</p>
+          </div>
+        </div>
+
+        <div class="fields">
+          <label>Name<input name="name" placeholder="e.g. House DVR" /></label>
+          <div class="row">
+            <label><span>IP address <span class="hint">home network</span></span><input name="host" placeholder="192.168.1.50" autocomplete="off" spellcheck="false" /></label>
+            <label><span>Device ID <span class="hint">from anywhere</span></span><input name="serial" placeholder="On the recorder's QR sticker" autocomplete="off" spellcheck="false" /></label>
+          </div>
+          <div class="row">
+            <label>Username<input name="username" value="admin" autocomplete="off" spellcheck="false" required /></label>
+            <label>Password<input name="password" type="password" autocomplete="off" /></label>
+          </div>
+          <details class="advanced">
+            <summary data-icon="chevron.right">Advanced</summary>
+            <div class="row">
+              <label>HTTP port<input name="httpPort" value="80" inputmode="numeric" /></label>
+              <label>RTSP port<input name="rtspPort" value="554" inputmode="numeric" /></label>
+            </div>
+            <div class="row">
+              <label>Channels<input name="channels" value="8" inputmode="numeric" /></label>
+              <label>Stream format
+                <select name="urlStyle">
+                  <option value="dahua">Standard (/cam/realmonitor)</option>
+                  <option value="hikvision">Alternate (/Streaming/Channels)</option>
+                </select>
+              </label>
+            </div>
+          </details>
+        </div>
+
+        <section class="form-section" id="remote-section">
+          <div class="form-section-head">
+            <span class="remote-key-icon" data-icon="cloud"></span>
+            <div class="form-section-text">
+              <div class="form-section-title">View from anywhere</div>
+              <div class="form-section-sub" id="remote-sub">Sign in with your Lorex Home account to watch by Device ID when you're away from home. Not needed for home viewing.</div>
+            </div>
+          </div>
+          <div class="signed-in hidden" id="remote-signed-in">
+            <span data-icon="checkmark"></span>
+            <span class="signed-in-text" id="remote-signed-in-text"></span>
+            <button type="button" class="link-btn" id="remote-change">Change</button>
+          </div>
+          <div class="row" id="remote-fields">
+            <label>Lorex e-mail<input name="acctEmail" type="email" autocomplete="off" spellcheck="false" placeholder="you@example.com" /></label>
+            <label>Lorex password<input name="acctPassword" type="password" autocomplete="off" /></label>
+          </div>
+          <div class="remote-discover hidden" id="lorex-discover-row">
+            <button type="button" class="btn" id="lorex-discover">Find My Recorders</button>
+            <span class="muted">Fills in the Device ID, login and channels above straight from your account.</span>
+          </div>
+          <div class="discover-list hidden" id="lorex-discover-list"></div>
+          <div class="remote-discover" id="lorex-setup-row">
+            <button type="button" class="link-btn" id="lorex-setup-open">Set Up a New Camera…</button>
+          </div>
+          <div class="form-section-foot">
+            <span class="muted" id="remote-privacy">Stored encrypted on this computer and only used to sign in to Lorex.</span>
+            <button type="button" class="link-btn" id="remote-key-open">Use a P2P key instead…</button>
+          </div>
+        </section>
+
+        <div class="probe-result hidden" id="probe-result"></div>
+
+        <div class="dialog-actions">
+          <button type="button" class="btn" data-back>Back</button>
+          <span class="spacer"></span>
+          <button type="button" class="btn" id="probe-btn">Test Connection</button>
+          <button type="button" class="btn primary" id="save-lorex">Add Recorder</button>
+        </div>
+      </div>
+
+      
+      <div class="step hidden" id="step-lorexkey">
+        <div class="sheet-head">
+          <div class="sheet-icon tint-lorex" data-icon="cloud"></div>
+          <div>
+            <h2>Lorex Remote Access</h2>
+            <p class="muted">Viewing a Lorex recorder away from home goes through Lorex's peer-to-peer cloud. Sign in with your <b>Lorex Home account</b> and Camera Hub gets the cloud key for you — and refreshes it automatically when it expires. Your e-mail and password are stored encrypted on this computer and only used to sign in to Lorex.</p>
+          </div>
+        </div>
+        <div class="note configured-only hidden" id="key-account-on" data-icon="info">
+          <span>Signed in as <b id="key-account-email"></b>. The cloud key refreshes automatically.</span>
+        </div>
+        <div class="fields">
+          <label>Lorex e-mail<input name="lorexEmail" type="email" autocomplete="off" spellcheck="false" placeholder="you@example.com" /></label>
+          <label>Lorex password<input name="lorexPassword" type="password" autocomplete="off" /></label>
+        </div>
+        <div class="dialog-actions">
+          <button type="button" class="btn" id="key-back">Back</button>
+          <button type="button" class="btn destructive hidden" id="key-remove">Remove</button>
+          <span class="spacer"></span>
+          <button type="button" class="btn primary" id="key-signin">Sign In</button>
+        </div>
+        <details class="advanced" id="key-advanced">
+          <summary class="muted">Advanced — enter the P2P key manually</summary>
+          <p class="muted">If you'd rather not store your Lorex password, paste the P2P <b>client name and key</b> the Lorex app uses (see the README). Entered this way, the key won't auto-refresh — you'll re-enter it when it expires.</p>
+          <div class="fields">
+            <label>P2P server<input name="keyServer" placeholder="host:port" autocomplete="off" spellcheck="false" /></label>
+            <div class="row">
+              <label>Client name<input name="keyUsername" autocomplete="off" spellcheck="false" /></label>
+              <label>Client key<input name="keyUserkey" type="password" autocomplete="off" spellcheck="false" /></label>
+            </div>
+          </div>
+          <div class="dialog-actions">
+            <span class="spacer"></span>
+            <button type="button" class="btn" id="key-save">Save Key</button>
+          </div>
+        </details>
+        <div class="note hidden" id="key-helper-missing" data-icon="warning">
+          <span>This build doesn't include the tunnel helper for your computer, so remote access can't be used here.</span>
+        </div>
+      </div>
+
+      
+      <div class="step hidden" id="step-rtsp">
+        <div class="sheet-head">
+          <div class="sheet-icon tint-rtsp" data-icon="video"></div>
+          <div>
+            <h2 id="rtsp-title">Camera with an RTSP Address</h2>
+            <p class="muted">Paste the stream address from your camera's manual or app, including the login.</p>
+          </div>
+        </div>
+        <div class="fields">
+          <label>Name<input name="rtspName" placeholder="e.g. Garage" /></label>
+          <label>RTSP address<input name="url" placeholder="rtsp://user:password@192.168.1.60:554/stream1" autocomplete="off" spellcheck="false" /></label>
+        </div>
+        <div class="dialog-actions">
+          <button type="button" class="btn" data-back>Back</button>
+          <span class="spacer"></span>
+          <button type="button" class="btn primary" id="save-rtsp">Add Camera</button>
+        </div>
+      </div>
+
+      <div class="step hidden" id="step-ycc365cloud">
+        <div class="sheet-head">
+          <div class="sheet-icon tint-ycc" data-icon="cloud"></div>
+          <div>
+            <h2 id="yccacct-title">YCC365 Plus Account</h2>
+            <p class="muted">Sign in with the account from the YCC365 Plus app to see its cameras from anywhere, through the YCC365 Plus cloud. Your e-mail and password are stored encrypted on this computer and only used to sign in to that cloud.</p>
+          </div>
+        </div>
+        <div class="fields">
+          <label>Name<input name="yccAcctName" placeholder="e.g. Cottage Cameras" /></label>
+          <label>E-mail<input name="yccEmail" type="email" autocomplete="off" spellcheck="false" placeholder="you@example.com" /></label>
+          <label>Password<input name="yccPassword" type="password" autocomplete="off" /></label>
+        </div>
+        <div class="step-links">
+          <button type="button" class="link-btn hidden" id="ycc-setup-open" data-setup-brand="ycc365">Set Up a New Camera…</button>
+          <button type="button" class="link-btn" id="ycc-local-open">Add a camera by IP address instead…</button>
+        </div>
+        <div class="dialog-actions">
+          <button type="button" class="btn" data-back>Back</button>
+          <span class="spacer"></span>
+          <button type="button" class="btn primary" id="save-yccacct">Sign In</button>
+        </div>
+      </div>
+
+      <div class="step hidden" id="step-arenticloud">
+        <div class="sheet-head">
+          <div class="sheet-icon tint-arenti" data-icon="cloud"></div>
+          <div>
+            <h2 id="arentiacct-title">Arenti Account</h2>
+            <p class="muted">Sign in with the account from the Arenti app to see its cameras from anywhere, through the Arenti (Meari) cloud. Your e-mail and password are stored encrypted on this computer and only used to sign in to that cloud.</p>
+          </div>
+        </div>
+        <div class="fields">
+          <label>Name<input name="arentiAcctName" placeholder="e.g. Cottage Cameras" /></label>
+          <label>E-mail<input name="arentiEmail" type="email" autocomplete="off" spellcheck="false" placeholder="you@example.com" /></label>
+          <label>Password<input name="arentiPassword" type="password" autocomplete="off" /></label>
+        </div>
+        <div class="step-links">
+          <button type="button" class="link-btn hidden" id="arenti-setup-open" data-setup-brand="arenti">Set Up a New Camera…</button>
+          <button type="button" class="link-btn" id="arenti-local-open">Add a camera by IP address instead…</button>
+        </div>
+        <div class="dialog-actions">
+          <button type="button" class="btn" data-back>Back</button>
+          <span class="spacer"></span>
+          <button type="button" class="btn primary" id="save-arentiacct">Sign In</button>
+        </div>
+      </div>
+
+      <div class="step hidden" id="step-cam-setup">
+        <div class="sheet-head">
+          <div class="sheet-icon tint-arenti" data-icon="plus" id="cam-setup-icon"></div>
+          <div>
+            <h2 id="cam-setup-title">Set Up a New Camera</h2>
+            <p class="muted hidden" id="cam-setup-base-intro">Press the SYNC button on the HomeBase for 2 seconds, until its light flashes green. Keep it close to this computer.</p>
+            <p class="muted" id="cam-setup-intro">Adds a new or reset camera to <span id="cam-setup-account">this account</span>. Plug the camera in and wait until it says it's ready to connect, or its light blinks. <span id="cam-setup-reset"></span></p>
+          </div>
+        </div>
+        <div class="fields">
+          <label>Wi-Fi network<input name="setupSsid" list="wifi-names" autocomplete="off" spellcheck="false" placeholder="The network the camera should join" /></label>
+          <label>Wi-Fi password<input name="setupPassword" type="password" autocomplete="off" /></label>
+          <label id="cam-setup-serial-field">Serial number<input name="setupSerial" type="text" autocomplete="off" spellcheck="false" placeholder="On the camera's label, starts with T8" /></label>
+          <label id="cam-setup-pin-field">PIN code<input name="setupPin" type="text" autocomplete="off" spellcheck="false" placeholder="On the camera's label" /></label>
+          <label id="cam-setup-name-field">Camera name<input name="setupName" placeholder="Optional, e.g. Front Door" /></label>
+        </div>
+        <p class="muted setup-note" id="cam-setup-note"></p>
+        <div class="dialog-actions">
+          <button type="button" class="btn" id="cam-setup-back">Back</button>
+          <span class="spacer"></span>
+          <button type="button" class="btn primary" id="cam-setup-next">Show QR Code</button>
+        </div>
+      </div>
+
+      <div class="step hidden" id="step-cam-setup-qr">
+        <div class="sheet-head">
+          <div class="sheet-icon tint-arenti" data-icon="video" id="cam-setup-qr-icon"></div>
+          <div>
+            <h2>Show This to the Camera</h2>
+            <p class="muted">The camera reads your Wi-Fi details from the code below.</p>
+          </div>
+        </div>
+        <div class="setup-qr-layout">
+          <div>
+            <div class="setup-qr-card" id="cam-setup-qr" role="img" aria-label="Setup QR code for the camera"></div>
+            <p class="muted setup-qr-count hidden" id="cam-setup-qr-count" aria-live="polite"></p>
+          </div>
+          <div class="setup-qr-side">
+            <ol class="setup-steps muted">
+              <li>Turn your screen brightness up.</li>
+              <li>Hold the screen 15–20 cm (6–8 in) in front of the camera's lens, facing it.</li>
+              <li id="cam-setup-qr-multi" class="hidden">The camera needs both codes. They take turns every 2 seconds, so keep the screen still in front of it.</li>
+              <li>Move it slowly closer or farther until the camera beeps or speaks.</li>
+              <li>Wait here while the camera joins your Wi-Fi. This can take up to 2 minutes.</li>
+            </ol>
+            <div class="setup-status" id="cam-setup-status" aria-live="polite"></div>
+          </div>
+        </div>
+        <div class="dialog-actions">
+          <button type="button" class="btn" id="cam-setup-qr-back">Back</button>
+          <span class="spacer"></span>
+          <button type="button" class="btn hidden" data-eufy-app>Use the eufy App</button>
+          <button type="button" class="btn primary hidden" id="cam-setup-done">Done</button>
+        </div>
+      </div>
+
+      <div class="step hidden" id="step-cam-setup-hotspot">
+        <div class="sheet-head">
+          <div class="sheet-icon" data-icon="wifi"></div>
+          <div>
+            <h2>Connect to the Camera</h2>
+            <p class="muted">Your computer joins the camera's own Wi-Fi for a moment to hand over your network's details. Keep this window open.</p>
+          </div>
+        </div>
+        <ol class="setup-steps muted" id="cam-setup-hotspot-steps">
+          <li>Open your computer's Wi-Fi menu and join the network that starts with <span data-hotspot="cam720"><strong>JA-</strong> or <strong>JAA-</strong></span><strong data-hotspot="eufyHotspot">FloodlightCam_eufy</strong>. Stay on it even if it says there's no internet.</li>
+          <li>Wait here until the camera has your Wi-Fi details.</li>
+          <li>Join your usual Wi-Fi again.</li>
+          <li>Wait while the camera goes online and is added to your account. This can take up to 2 minutes.</li>
+        </ol>
+        <div class="setup-status" id="cam-setup-hotspot-status" aria-live="polite"></div>
+        <div class="dialog-actions">
+          <button type="button" class="btn" id="cam-setup-hotspot-back">Back</button>
+          <span class="spacer"></span>
+          <button type="button" class="btn primary hidden" id="cam-setup-hotspot-done">Done</button>
+        </div>
+      </div>
+
+      <div class="step hidden" id="step-cam-setup-bluetooth">
+        <div class="sheet-head">
+          <div class="sheet-icon" data-icon="wifi" id="cam-setup-bluetooth-icon"></div>
+          <div>
+            <h2>Connect to the Camera</h2>
+            <p class="muted">Your computer sends your Wi-Fi details to the camera over Bluetooth. Keep the camera close and this window open.</p>
+          </div>
+        </div>
+        <div class="setup-status" id="cam-setup-bluetooth-status" aria-live="polite"></div>
+        <div class="discover-list hidden" id="cam-setup-bluetooth-list" role="group" aria-label="New cameras"></div>
+        <div class="dialog-actions">
+          <button type="button" class="btn" id="cam-setup-bluetooth-back">Back</button>
+          <span class="spacer"></span>
+          <button type="button" class="btn hidden" data-eufy-app>Use the eufy App</button>
+          <button type="button" class="btn primary hidden" id="cam-setup-bluetooth-again">Search Again</button>
+          <button type="button" class="btn primary hidden" id="cam-setup-bluetooth-done">Done</button>
+        </div>
+      </div>
+
+      
+      <div class="step hidden" id="step-lorex-setup">
+        <div class="sheet-head">
+          <div class="sheet-icon tint-lorex" data-icon="plus"></div>
+          <div>
+            <h2>Set Up a New Lorex Camera</h2>
+            <p class="muted"><span id="lorex-setup-account">Adds a new camera to your Lorex account.</span> Plug the camera in near your router first.</p>
+          </div>
+        </div>
+        <div class="fields" id="lorex-setup-form-wrap">
+          <div class="row">
+            <label>Device ID<input id="lorex-setup-deviceid" type="text" autocomplete="off" spellcheck="false" placeholder="On the camera's label" /></label>
+            <label><span>Security code <span class="hint">optional</span></span><input id="lorex-setup-code" type="text" autocomplete="off" spellcheck="false" placeholder="On the camera's label" /></label>
+          </div>
+          <label class="switch-row">
+            <span class="switch-text">
+              <span class="switch-title">Already wired in</span>
+              <span class="switch-sub">Connected by cable to your network or recorder. Skips the Wi-Fi step.</span>
+            </span>
+            <input type="checkbox" class="switch" id="lorex-setup-wired" />
+          </label>
+          <label><span>Admin password <span class="hint hidden" id="lorex-setup-password-hint">new, or the one it already has</span></span><input id="lorex-setup-password" type="password" autocomplete="new-password" placeholder="Choose a password for the camera" /></label>
+          <div class="fields" id="lorex-setup-fresh-fields">
+            <div class="row">
+              <label>Wi-Fi network<input id="lorex-setup-ssid" type="text" list="wifi-names" autocomplete="off" spellcheck="false" placeholder="2.4 GHz network name" /></label>
+              <label>Wi-Fi password<input id="lorex-setup-wifipw" type="password" autocomplete="off" /></label>
+            </div>
+            <label><span>Wi-Fi security <span class="hint">only matters for older cameras</span></span>
+              <select id="lorex-setup-security">
+                <option value="wpa2">WPA2 (most networks)</option>
+                <option value="auto">Other / not sure</option>
+              </select>
+            </label>
+          </div>
+          <p class="muted setup-note" id="lorex-setup-note"></p>
+          <p class="muted setup-note">If setup doesn't finish, add the camera in the Lorex app, then use Find My Recorders.</p>
+        </div>
+        <ol class="setup-steps muted hidden" id="lorex-setup-steps">
+          <li data-wifi>Turn on the camera’s hotspot: press its Reset button once and wait until its light flashes green, or blue on some models (up to a minute).</li>
+          <li data-wifi>On this computer, join the Wi-Fi network named after the camera’s model, like “W261AQ-…”. Camera Hub then sets the password and sends your Wi-Fi.</li>
+          <li data-wifi>Go back to your own Wi-Fi. The camera comes online and is added to your account, which can take a couple of minutes.</li>
+          <li data-wired>Look for the camera and set its password if it’s new.</li>
+          <li data-wired>Add it to your account.</li>
+        </ol>
+        <div class="setup-status hidden" id="lorex-setup-status" aria-live="polite"></div>
+        <div class="dialog-actions">
+          <button type="button" class="btn" id="lorex-setup-back">Back</button>
+          <span class="spacer"></span>
+          <button type="button" class="btn primary" id="lorex-setup-start">Start Setup</button>
+          <button type="button" class="btn primary hidden" id="lorex-setup-done">Done</button>
+        </div>
+      </div>
+
+      <div class="step hidden" id="step-cam720cloud">
+        <div class="sheet-head">
+          <div class="sheet-icon tint-cam720" data-icon="cloud"></div>
+          <div>
+            <h2 id="cam720acct-title">Cam720 Account</h2>
+            <p class="muted">Sign in with the account from the Cam720 app to see its cameras from anywhere, through the Cam720 (JOOAN) cloud. Your e-mail and password are stored encrypted on this computer and only used to sign in to that cloud.</p>
+          </div>
+        </div>
+        <div class="fields">
+          <label>Name<input name="cam720AcctName" placeholder="e.g. Cottage Cameras" /></label>
+          <label>E-mail<input name="cam720Email" type="email" autocomplete="off" spellcheck="false" placeholder="you@example.com" /></label>
+          <label>Password<input name="cam720Password" type="password" autocomplete="off" /></label>
+        </div>
+        <div class="step-links">
+          <button type="button" class="link-btn hidden" id="cam720-setup-open" data-setup-brand="cam720">Set Up a New Camera…</button>
+          <button type="button" class="link-btn" id="cam720-local-open">Add a camera by IP address instead…</button>
+        </div>
+        <div class="dialog-actions">
+          <button type="button" class="btn" data-back>Back</button>
+          <span class="spacer"></span>
+          <button type="button" class="btn primary" id="save-cam720acct">Sign In</button>
+        </div>
+      </div>
+
+      
+      <div class="step hidden" id="step-mydlink">
+        <div class="sheet-head">
+          <div class="sheet-icon tint-dlink" data-icon="cloud"></div>
+          <div>
+            <h2 id="mydlink-title">mydlink Account</h2>
+            <p class="muted">Sign in with the account from the mydlink app to see its D-Link cameras from anywhere. Your e-mail and password are stored encrypted on this computer and only used to sign in to the mydlink cloud.</p>
+          </div>
+        </div>
+        <div class="fields">
+          <label>Name<input name="mydlinkName" placeholder="e.g. Cottage Cameras" /></label>
+          <label>E-mail<input name="mydlinkEmail" type="email" autocomplete="off" spellcheck="false" placeholder="you@example.com" /></label>
+          <label>Password<input name="mydlinkPassword" type="password" autocomplete="off" /></label>
+        </div>
+        <div class="step-links">
+          <button type="button" class="link-btn hidden" id="mydlink-setup-open" data-setup-brand="mydlink">Set Up a New Camera…</button>
+        </div>
+        <div class="dialog-actions">
+          <button type="button" class="btn" data-back>Back</button>
+          <span class="spacer"></span>
+          <button type="button" class="btn primary" id="save-mydlink">Sign In</button>
+        </div>
+      </div>
+
+      
+      <div class="step hidden" id="step-mydlink-code">
+        <div class="sheet-head">
+          <div class="sheet-icon tint-dlink" data-icon="shield"></div>
+          <div>
+            <h2>Check It’s You</h2>
+            <p class="muted" id="mydlink-code-text"></p>
+          </div>
+        </div>
+        <div class="fields" id="mydlink-code-field">
+          <label>Code<input name="mydlinkCode" type="text" inputmode="numeric" autocomplete="one-time-code" spellcheck="false" /></label>
+        </div>
+        <div class="setup-status" id="mydlink-code-status" aria-live="polite"></div>
+        <div class="step-links">
+          <button type="button" class="link-btn" id="mydlink-code-resend">Send Again</button>
+        </div>
+        <div class="dialog-actions">
+          <button type="button" class="btn" id="mydlink-code-back">Back</button>
+          <span class="spacer"></span>
+          <button type="button" class="btn primary" id="mydlink-code-next">Continue</button>
+        </div>
+      </div>
+
+      
+      <div class="step hidden" id="step-v720">
+        <div class="sheet-head">
+          <div class="sheet-icon tint-v720" data-icon="video"></div>
+          <div>
+            <h2 id="v720-title">Add a V720 Camera</h2>
+            <p class="muted">V720 has no sign-in, so Camera Hub creates its own free account in the V720 cloud and you share your camera to it.</p>
+          </div>
+        </div>
+        <ol class="setup-steps muted">
+          <li>In the V720 app, open your camera’s Share screen. It shows a QR code.</li>
+          <li>Show the code to this computer’s camera. Or save it as a picture and send it to this computer, or scan it with another phone and copy the text.</li>
+          <li>Scan the code, choose the picture or paste the text here. Anyone with the code can watch the camera, so keep it private.</li>
+        </ol>
+        <div class="fields">
+          <label>Name<input name="v720Name" placeholder="e.g. Cottage Cameras" /></label>
+          <label>Share code<input name="v720Code" type="text" autocomplete="off" spellcheck="false" /></label>
+        </div>
+        <div class="setup-status" id="v720-status" aria-live="polite"></div>
+        <div class="step-links">
+          <button type="button" class="link-btn" data-setup-brand="v720">Set Up a New Camera…</button>
+          <button type="button" class="link-btn" id="v720-scan">Scan with This Computer’s Camera…</button>
+          <button type="button" class="link-btn" id="v720-picture">Choose a Picture of the QR Code…</button>
+          <input type="file" class="hidden" id="v720-file" accept="image/*" />
+        </div>
+        <div class="dialog-actions">
+          <button type="button" class="btn" data-back>Back</button>
+          <span class="spacer"></span>
+          <button type="button" class="btn primary" id="save-v720">Add</button>
+        </div>
+      </div>
+
+      
+      <div class="step hidden" id="step-v720-scan">
+        <div class="sheet-head">
+          <div class="sheet-icon tint-v720" data-icon="video"></div>
+          <div>
+            <h2>Scan the QR Code</h2>
+            <p class="muted">Hold the phone with the QR code in front of this computer’s camera. The picture stays on this computer.</p>
+          </div>
+        </div>
+        <video class="scan-video" id="v720-scan-video" muted playsinline aria-label="This computer’s camera"></video>
+        <div class="fields hidden" id="v720-scan-cameras">
+          <label>Camera<select id="v720-scan-camera"></select></label>
+        </div>
+        <div class="setup-status" id="v720-scan-status" aria-live="polite"></div>
+        <div class="dialog-actions">
+          <button type="button" class="btn" id="v720-scan-back">Back</button>
+        </div>
+      </div>
+
+      <div class="step hidden" id="step-lan">
+        <div class="sheet-head">
+          <div class="sheet-icon tint-ycc" id="lan-icon" data-icon="video"></div>
+          <div>
+            <h2 id="lan-title">Camera</h2>
+            <p class="muted" id="lan-desc">Camera Hub finds the camera's video stream on your home network. The IP address is under the camera's settings in the app, or in your router.</p>
+          </div>
+        </div>
+        <div class="fields">
+          <label>Name<input name="lanName" placeholder="e.g. Driveway" /></label>
+          <label>IP address<input name="lanHost" placeholder="192.168.1.50" autocomplete="off" spellcheck="false" /></label>
+          <label>Username<input name="lanUser" value="admin" autocomplete="off" spellcheck="false" /></label>
+          <label>Password<input name="lanPass" type="password" autocomplete="off" placeholder="Often blank, or the one set in the app" /></label>
+        </div>
+        <div class="dialog-actions">
+          <button type="button" class="btn" data-back>Back</button>
+          <span class="spacer"></span>
+          <button type="button" class="btn primary" id="save-lan">Find &amp; Add</button>
+        </div>
+      </div>
+
+      
+      <div class="step hidden" id="step-eufy">
+        <div class="sheet-head">
+          <div class="sheet-icon tint-eufy" data-icon="shield"></div>
+          <div>
+            <h2 id="eufy-title">Sign In to Eufy</h2>
+            <p class="muted">Use the email and password from the eufy Security app.</p>
+          </div>
+        </div>
+        <div class="note" data-icon="info">
+          <span>Signing in here can sign your phone out of the eufy app. Many people make a second Eufy account, share their cameras to it from the eufy app, and use that account here.</span>
+        </div>
+
+        <div class="fields" id="eufy-credentials">
+          <label>Name<input name="eufyName" placeholder="e.g. Eufy cameras" /></label>
+          <label>Email<input name="eufyEmail" type="email" autocomplete="off" spellcheck="false" /></label>
+          <div class="row">
+            <label>Password<input name="eufyPassword" type="password" autocomplete="off" /></label>
+            <label>Country
+              <select name="eufyCountry">
+                <option value="US">United States</option>
+                <option value="CA">Canada</option>
+                <option value="GB">United Kingdom</option>
+                <option value="AU">Australia</option>
+                <option value="NZ">New Zealand</option>
+                <option value="IE">Ireland</option>
+                <option value="DE">Germany</option>
+                <option value="FR">France</option>
+                <option value="ES">Spain</option>
+                <option value="IT">Italy</option>
+                <option value="NL">Netherlands</option>
+                <option value="JP">Japan</option>
+                <option value="SG">Singapore</option>
+                <option value="HK">Hong Kong</option>
+              </select>
+            </label>
+          </div>
+        </div>
+
+        <div class="fields hidden" id="eufy-challenge">
+          <p class="muted" id="eufy-challenge-text"></p>
+          <img id="eufy-captcha" class="captcha hidden" alt="Captcha image from Eufy" />
+          <label id="eufy-code-label">Code<input name="eufyCode" autocomplete="one-time-code" inputmode="text" spellcheck="false" /></label>
+        </div>
+
+        <div class="step-links">
+          <button type="button" class="link-btn" id="eufy-setup-open">Set Up a New eufy Camera…</button>
+        </div>
+        <div class="dialog-actions">
+          <button type="button" class="btn" id="eufy-back">Back</button>
+          <span class="spacer"></span>
+          <button type="button" class="btn primary" id="eufy-submit">Sign In</button>
+        </div>
+      </div>
+
+      
+      <div class="step hidden" id="step-eufy-way">
+        <div class="sheet-head">
+          <div class="sheet-icon tint-eufy" data-icon="plus"></div>
+          <div>
+            <h2>Set Up a New eufy Camera</h2>
+            <p class="muted">Which camera is it?</p>
+          </div>
+        </div>
+        <div class="add-list" id="eufy-way-list">
+          <button type="button" class="add-row" data-way="wifi">
+            <span class="side-icon tint-eufy" data-icon="wifi"></span>
+            <span class="add-row-text">
+              <span class="add-row-name">SoloCam</span>
+              <span class="add-row-desc">Scans a code on this screen to join your Wi-Fi.</span>
+            </span>
+            <span class="brand-chevron" data-icon="chevron.right"></span>
+          </button>
+          <button type="button" class="add-row" data-way="bluetooth">
+            <span class="side-icon tint-eufy" data-icon="video"></span>
+            <span class="add-row-text">
+              <span class="add-row-name">Indoor Cam or Outdoor Cam</span>
+              <span class="add-row-desc">Plug-in models. Set up over Bluetooth.</span>
+            </span>
+            <span class="brand-chevron" data-icon="chevron.right"></span>
+          </button>
+          <button type="button" class="add-row" data-way="bluetooth">
+            <span class="side-icon tint-eufy" data-icon="video"></span>
+            <span class="add-row-text">
+              <span class="add-row-name">Floodlight Cam or Garage Cam</span>
+              <span class="add-row-desc">Set up over Bluetooth.</span>
+            </span>
+            <span class="brand-chevron" data-icon="chevron.right"></span>
+          </button>
+          <button type="button" class="add-row" data-way="bluetooth">
+            <span class="side-icon tint-eufy" data-icon="video"></span>
+            <span class="add-row-text">
+              <span class="add-row-name">Wired doorbell</span>
+              <span class="add-row-desc">Set up over Bluetooth.</span>
+            </span>
+            <span class="brand-chevron" data-icon="chevron.right"></span>
+          </button>
+          <button type="button" class="add-row" data-way="wifi">
+            <span class="side-icon tint-eufy" data-icon="video"></span>
+            <span class="add-row-text">
+              <span class="add-row-name">Wired doorbell with two cameras</span>
+              <span class="add-row-desc">Scans a code on this screen to join your Wi-Fi.</span>
+            </span>
+            <span class="brand-chevron" data-icon="chevron.right"></span>
+          </button>
+          <button type="button" class="add-row" data-way="homebase">
+            <span class="side-icon tint-eufy" data-icon="recorder"></span>
+            <span class="add-row-text">
+              <span class="add-row-name">eufyCam or battery doorbell</span>
+              <span class="add-row-desc">Connects through a HomeBase. A SoloCam E20 or E40 can use one, too.</span>
+            </span>
+            <span class="brand-chevron" data-icon="chevron.right"></span>
+          </button>
+          <button type="button" class="add-row" data-way="base">
+            <span class="side-icon tint-eufy" data-icon="recorder"></span>
+            <span class="add-row-text">
+              <span class="add-row-name">A HomeBase itself</span>
+              <span class="add-row-desc">Connects with a network cable. A HomeBase S or a Wi-Fi bridge is set up over Bluetooth.</span>
+            </span>
+            <span class="brand-chevron" data-icon="chevron.right"></span>
+          </button>
+          <button type="button" class="add-row" data-way="recorder">
+            <span class="side-icon tint-eufy" data-icon="recorder"></span>
+            <span class="add-row-text">
+              <span class="add-row-name">Camera on a PoE recorder</span>
+              <span class="add-row-desc">The recorder finds it on its network cable.</span>
+            </span>
+            <span class="brand-chevron" data-icon="chevron.right"></span>
+          </button>
+          <button type="button" class="add-row" data-way="newer">
+            <span class="side-icon tint-eufy" data-icon="video"></span>
+            <span class="add-row-text">
+              <span class="add-row-name">Newer camera, doorbell or HomeBase S1 Pro</span>
+              <span class="add-row-desc">Models from about 2023 on. Camera Hub asks eufy how yours is set up.</span>
+            </span>
+            <span class="brand-chevron" data-icon="chevron.right"></span>
+          </button>
+          <button type="button" class="add-row" data-way="app">
+            <span class="side-icon tint-eufy" data-icon="cloud"></span>
+            <span class="add-row-text">
+              <span class="add-row-name">Something else</span>
+              <span class="add-row-desc">A 4G camera, or a model Camera Hub can’t set up. You pair it in the eufy app, and Camera Hub adds it by itself.</span>
+            </span>
+            <span class="brand-chevron" data-icon="chevron.right"></span>
+          </button>
+        </div>
+        <p class="muted setup-note">Only the eufy app has been confirmed with a real camera so far. If another way doesn’t work, you can switch to the eufy app at any time.</p>
+        <div class="dialog-actions">
+          <button type="button" class="btn" id="eufy-way-back">Back</button>
+        </div>
+      </div>
+
+      
+      <div class="step hidden" id="step-eufy-homebase">
+        <div class="sheet-head">
+          <div class="sheet-icon tint-eufy" data-icon="recorder"></div>
+          <div>
+            <h2>Pair with a HomeBase</h2>
+            <p class="muted">The HomeBase connects to the camera and adds it to your eufy account.</p>
+          </div>
+        </div>
+        <div class="fields">
+          <label>HomeBase<select id="eufy-homebase-list"></select></label>
+          <label>Kind of camera
+            <select id="eufy-homebase-kind">
+              <option value="cam3" data-base="3">eufyCam 3</option>
+              <option value="cam3c" data-base="3">eufyCam 3C</option>
+              <option value="cam2">eufyCam 2, 2C, 2 Pro or 2C Pro</option>
+              <option value="cam">The first eufyCam</option>
+              <option value="camE">eufyCam E</option>
+              <option value="doorbell">Battery doorbell 2K</option>
+              <option value="doorbell2">Battery doorbell 1080p</option>
+              <option value="doorbellDual" data-base="older" data-qr>Battery doorbell with two cameras</option>
+              <option value="soloE20" data-qr>SoloCam E20</option>
+              <option value="soloE40" data-qr>SoloCam E40</option>
+              <option value="smartDrop" data-qr>SmartDrop</option>
+            </select>
+          </label>
+        </div>
+        <ol class="setup-steps muted">
+          <li>Charge the camera and hold it next to the HomeBase.</li>
+          <li>Hold the camera’s SYNC button for 2 seconds, until it beeps.</li>
+          <li>Choose Start Pairing and keep the camera close until it shows up here. This can take 2 minutes.</li>
+          <li class="hidden" id="eufy-homebase-qr-step">A code shows up here. Hold the screen 15–20 cm (6–8 in) in front of the camera’s lens until it beeps.</li>
+        </ol>
+        <div class="setup-qr-card setup-qr-inline hidden" id="eufy-homebase-qr" role="img" aria-label="Setup QR code for the camera"></div>
+        <div class="setup-status" id="eufy-homebase-status" aria-live="polite"></div>
+        <div class="dialog-actions">
+          <button type="button" class="btn" id="eufy-homebase-back">Back</button>
+          <span class="spacer"></span>
+          <button type="button" class="btn hidden" data-eufy-app>Use the eufy App</button>
+          <button type="button" class="btn primary" id="eufy-homebase-start">Start Pairing</button>
+          <button type="button" class="btn primary hidden" id="eufy-homebase-done">Done</button>
+        </div>
+      </div>
+
+      
+      <div class="step hidden" id="step-eufy-recorder">
+        <div class="sheet-head">
+          <div class="sheet-icon tint-eufy" data-icon="recorder"></div>
+          <div>
+            <h2>Add a Camera to a PoE Recorder</h2>
+            <p class="muted">The recorder connects to the camera and adds it to your eufy account.</p>
+          </div>
+        </div>
+        <ol class="setup-steps muted">
+          <li>Plug the camera’s network cable into the recorder, or into the same network.</li>
+          <li>Wait about a minute, until the camera has started.</li>
+          <li>Choose the camera by the serial number on its label, then choose Add Camera.</li>
+        </ol>
+        <div class="fields">
+          <label>Recorder<select id="eufy-recorder-list"></select></label>
+          <label>Camera<select id="eufy-recorder-camera"></select></label>
+        </div>
+        <div class="setup-status" id="eufy-recorder-status" aria-live="polite"></div>
+        <div class="dialog-actions">
+          <button type="button" class="btn" id="eufy-recorder-back">Back</button>
+          <span class="spacer"></span>
+          <button type="button" class="btn hidden" data-eufy-app>Use the eufy App</button>
+          <button type="button" class="btn" id="eufy-recorder-search">Search Again</button>
+          <button type="button" class="btn primary" id="eufy-recorder-start">Add Camera</button>
+          <button type="button" class="btn primary hidden" id="eufy-recorder-done">Done</button>
+        </div>
+      </div>
+
+      
+      <div class="step hidden" id="step-eufy-newer">
+        <div class="sheet-head">
+          <div class="sheet-icon tint-eufy" data-icon="video"></div>
+          <div>
+            <h2>Set Up a Newer eufy Model</h2>
+            <p class="muted">Camera Hub asks eufy how your model is set up.</p>
+          </div>
+        </div>
+        <div class="fields">
+          <label>Model or serial number<input name="eufyNewerModel" type="text" autocomplete="off" spellcheck="false" placeholder="On the label, such as T8224" /></label>
+        </div>
+        <div class="setup-status" id="eufy-newer-status" aria-live="polite"></div>
+        <div class="dialog-actions">
+          <button type="button" class="btn" id="eufy-newer-back">Back</button>
+          <span class="spacer"></span>
+          <button type="button" class="btn hidden" data-eufy-app>Use the eufy App</button>
+          <button type="button" class="btn primary" id="eufy-newer-check">Continue</button>
+          <button type="button" class="btn primary hidden" id="eufy-newer-try">Try It Here</button>
+        </div>
+      </div>
+
+      
+      <div class="step hidden" id="step-eufy-base">
+        <div class="sheet-head">
+          <div class="sheet-icon tint-eufy" data-icon="recorder"></div>
+          <div>
+            <h2>Set Up a New HomeBase</h2>
+            <p class="muted">Adds the HomeBase to your eufy account. Its cameras are paired afterwards.</p>
+          </div>
+        </div>
+        <ol class="setup-steps muted">
+          <li>Plug the HomeBase in and connect it to your router with a network cable. A HomeBase S or a Wi-Fi bridge needs no cable. Keep it close to this computer.</li>
+          <li>Wait about a minute, until its light stops being red.</li>
+          <li>Enter the serial number from the label under it, then choose Continue.</li>
+        </ol>
+        <div class="fields">
+          <label>Serial number<input name="eufyBaseSerial" type="text" autocomplete="off" spellcheck="false" placeholder="On the label, starts with T80" /></label>
+        </div>
+        <div class="setup-status" id="eufy-base-status" aria-live="polite"></div>
+        <div class="dialog-actions">
+          <button type="button" class="btn" id="eufy-base-back">Back</button>
+          <span class="spacer"></span>
+          <button type="button" class="btn hidden" data-eufy-app>Use the eufy App</button>
+          <button type="button" class="btn primary" id="eufy-base-start">Continue</button>
+          <button type="button" class="btn primary hidden" id="eufy-base-done">Done</button>
+        </div>
+      </div>
+
+      
+      <div class="step hidden" id="step-eufy-setup">
+        <div class="sheet-head">
+          <div class="sheet-icon tint-eufy" data-icon="plus"></div>
+          <div>
+            <h2>Set Up a New eufy Camera</h2>
+            <p class="muted">Pair the camera in the eufy app on your phone. Camera Hub then finds it on <span id="eufy-setup-account">your eufy account</span>.</p>
+          </div>
+        </div>
+        <ol class="setup-steps muted">
+          <li>On your phone, install the eufy app from Anker and sign in.</li>
+          <li>Put the camera in pairing mode. If it was used before, hold its sync or reset button until it beeps or its light flashes.</li>
+          <li>In the eufy app, tap + (Add Device) and follow the steps. Choose a 2.4 GHz Wi-Fi network, enter its password there, and hold the app’s QR code in front of the camera’s lens.</li>
+          <li>Wait until the camera shows as online in the eufy app.</li>
+          <li>Come back here. Camera Hub adds the camera by itself.</li>
+        </ol>
+        <p class="muted setup-note" id="eufy-setup-note"></p>
+        <div class="setup-status" id="eufy-setup-status" aria-live="polite"></div>
+        <div class="dialog-actions">
+          <button type="button" class="btn" id="eufy-setup-back">Back</button>
+          <span class="spacer"></span>
+          <button type="button" class="btn primary" id="eufy-setup-find">Continue</button>
+          <button type="button" class="btn primary hidden" id="eufy-setup-done">Done</button>
+        </div>
+      </div>
+
+      <div class="form-error hidden" id="form-error" role="alert"></div>
+    </form>
+  </dialog>
+
+  <dialog id="subgroup-dialog" class="subgroup-dialog" aria-labelledby="subgroup-title">
+    <form method="dialog" class="dialog-body" id="subgroup-form" novalidate>
+      <div class="sheet-head">
+        <div class="sheet-icon" id="subgroup-icon" data-icon="folder"></div>
+        <div>
+          <h2 id="subgroup-title">New Subgroup</h2>
+          <p class="muted" id="subgroup-sub"></p>
+        </div>
+      </div>
+      <div class="fields">
+        <label>Name<input id="subgroup-name" maxlength="40" autocomplete="off" spellcheck="false" /></label>
+        <div class="picker-head">
+          <span>Cameras</span>
+          <span class="picker-picked" id="subgroup-picked"></span>
+        </div>
+        <ol class="subgroup-picker" id="subgroup-picker" role="listbox" aria-multiselectable="true" aria-label="Cameras in this subgroup"></ol>
+      </div>
+      <div class="form-error hidden" id="subgroup-error" role="alert"></div>
+      <div class="dialog-actions">
+        <button type="button" class="btn destructive hidden" id="subgroup-delete" data-icon="trash">Delete</button>
+        <span class="spacer"></span>
+        <button type="button" class="btn" id="subgroup-cancel">Cancel</button>
+        <button type="submit" class="btn primary" id="subgroup-save">Create</button>
+      </div>
+    </form>
+  </dialog>
+
+  <dialog id="settings-dialog" class="settings-dialog" aria-labelledby="settings-title">
+    <form method="dialog" class="dialog-body">
+      <div class="sheet-bar">
+        <h2 id="settings-title">Settings</h2>
+        <button type="submit" class="btn primary round">Done</button>
+      </div>
+      <div class="add-list">
+        <div class="pref-row">
+          <span id="pref-appearance-label">Appearance</span>
+          <div class="glass-group seg" id="appearance-seg" role="radiogroup" aria-labelledby="pref-appearance-label">
+            <button type="button" class="seg-btn" role="radio" data-appearance="system">Match System</button>
+            <button type="button" class="seg-btn" role="radio" data-appearance="light">Light</button>
+            <button type="button" class="seg-btn" role="radio" data-appearance="dark">Dark</button>
+            <span class="seg-thumb" aria-hidden="true"></span>
+          </div>
+        </div>
+        <label class="pref-row">
+          <span>Language</span>
+          <span class="events-select-wrap">
+            <select id="language-select">
+              <option value="system">Match System</option>
+              <option value="en">English</option>
+              <option value="es">Español</option>
+              <option value="fr">Français</option>
+              <option value="zh-Hans">简体中文</option>
+              <option value="zh-Hant">繁體中文</option>
+            </select>
+            <span class="events-select-caret" data-icon="chevron.down"></span>
+          </span>
+        </label>
+        <label class="pref-row">
+          <span>Autoplay cameras</span>
+          <input type="checkbox" class="switch" id="autoplay-pref" />
+        </label>
+      </div>
+      <div class="add-list">
+        <div class="pref-row">
+          <span class="pref-copy"><span>Updates</span><span class="version-text" id="version-text">Camera Hub</span></span>
+          <button type="button" class="link-btn" id="check-updates" title="Check for a newer version of Camera Hub">Check for Updates</button>
+        </div>
+      </div>
+    </form>
+  </dialog>
+
+  <script src="scenes.js"></script>
+  <script src="bridge.js"></script>
+  <script src="translations.js"></script>
+  <script src="locales.js"></script>
+  <script src="i18n.js"></script>
+  <script src="icons.js"></script>
+  <script src="event-groups.js"></script>
+  <script src="camera-places.js"></script>
+  <script src="autoplay-limit.js"></script>
+  <script src="qr-reader.js"></script>
+  <script src="ui.js"></script>
+  <script src="player.js"></script>
+  <script src="tiles.js"></script>
+  <script src="day-timeline.js"></script>
+  <script src="camera-page.js"></script>
+  <script src="event-pane.js"></script>
+  <script src="settings.js"></script>
+  <script src="app.js"></script>
+</body>
+</html>
